@@ -1,10 +1,26 @@
 import streamlit as st
 import pandas as pd
-import joblib
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
 
-# Load the trained model
 
-model = joblib.load("heart_model.pkl")
+@st.cache_resource
+def load_model():
+    # Train from the bundled data at startup instead of loading a pickle file,
+    # so library updates cannot break the app with an incompatible model file.
+    df = pd.read_csv("heart.csv")
+    X = df[["age", "trestbps", "chol", "cp"]]
+    y = df["target"]
+    X_train, _, y_train, _ = train_test_split(
+        X, y, test_size=0.2, random_state=42
+    )
+    model = DecisionTreeClassifier()
+    model.fit(X_train, y_train)
+    return model
+
+
+model = load_model()
+
 
 # Page Configuration
 
